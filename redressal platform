@@ -1,0 +1,149 @@
+import java.util.*;
+
+public class GrievancePlatform {
+
+    // ----- MODEL -----
+    static class Grievance {
+        static int counter = 1;
+        int id;
+        String name, description, status;
+
+        Grievance(String name, String description) {
+            this.id = counter++;
+            this.name = name;
+            this.description = description;
+            this.status = "Pending";
+        }
+
+        public String toString() {
+            return "\nTicket ID: " + id +
+                   "\nUser: " + name +
+                   "\nDescription: " + description +
+                   "\nStatus: " + status +
+                   "\n---------------------------";
+        }
+    }
+
+    // ----- SYSTEM -----
+    static class GrievanceSystem {
+        List<Grievance> list = new ArrayList<>();
+
+        Grievance add(String n, String d) {
+            Grievance g = new Grievance(n, d);
+            list.add(g);
+            return g;
+        }
+
+        void showAll() {
+            if (list.isEmpty()) System.out.println("No grievances.");
+            else list.forEach(System.out::println);
+        }
+
+        boolean update(int id, String s) {
+            for (Grievance g : list) {
+                if (g.id == id) { g.status = s; return true; }
+            }
+            return false;
+        }
+
+        void showUser(String n) {
+            boolean found = false;
+            for (Grievance g : list) {
+                if (g.name.equalsIgnoreCase(n)) {
+                    System.out.println(g);
+                    found = true;
+                }
+            }
+            if (!found) System.out.println("No grievances found.");
+        }
+    }
+
+    // ----- MAIN PROGRAM -----
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        GrievanceSystem sys = new GrievanceSystem();
+
+        while (true) {
+            System.out.println("\n=== ONLINE GRIEVANCE REDRESSAL PLATFORM ===");
+            System.out.println("1. Submit Grievance");
+            System.out.println("2. View My Grievances");
+            System.out.println("3. Admin Login");
+            System.out.println("4. Exit");
+            System.out.print("Choice: ");
+
+            int ch = safeInt(sc);
+
+            switch (ch) {
+                case 1 -> {
+                    System.out.print("Enter Name: ");
+                    String n = sc.nextLine();
+                    System.out.print("Describe Grievance: ");
+                    String d = sc.nextLine();
+                    Grievance g = sys.add(n, d);
+                    System.out.println("Submitted! Ticket ID: " + g.id);
+                }
+
+                case 2 -> {
+                    System.out.print("Enter Name: ");
+                    sys.showUser(sc.nextLine());
+                }
+
+                case 3 -> {
+                    System.out.print("Admin Password: ");
+                    if (!sc.nextLine().equals("admin123")) {
+                        System.out.println("Wrong password!");
+                        break;
+                    }
+                    adminMenu(sc, sys);
+                }
+
+                case 4 -> {
+                    System.out.println("Goodbye!");
+                    return;
+                }
+
+                default -> System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+    // ----- ADMIN MENU -----
+    static void adminMenu(Scanner sc, GrievanceSystem sys) {
+        while (true) {
+            System.out.println("\n--- ADMIN DASHBOARD ---");
+            System.out.println("1. View All Grievances");
+            System.out.println("2. Update Grievance Status");
+            System.out.println("3. Back");
+            System.out.print("Choice: ");
+
+            int ch = safeInt(sc);
+
+            switch (ch) {
+                case 1 -> sys.showAll();
+
+                case 2 -> {
+                    System.out.print("Enter Ticket ID: ");
+                    int id = safeInt(sc);
+
+                    System.out.print("New Status (Pending/In Progress/Resolved): ");
+                    String s = sc.nextLine();
+
+                    if (sys.update(id, s)) System.out.println("Updated!");
+                    else System.out.println("Invalid Ticket ID.");
+                }
+
+                case 3 -> { return; }
+
+                default -> System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+    // ----- SAFE INPUT -----
+    static int safeInt(Scanner sc) {
+        while (!sc.hasNextInt()) { sc.next(); }
+        int x = sc.nextInt();
+        sc.nextLine();
+        return x;
+    }
+}
